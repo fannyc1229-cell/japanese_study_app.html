@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日語學習與模擬測驗 (50音 & N5)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .tab-button.active {
+            border-bottom: 3px solid #3b82f6; /* Blue 500 */
+            color: #1e40af; /* Blue 800 */
+            font-weight: 700;
+            background-color: #e0f2fe; /* Sky 100 */
+        }
+        .kana-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .kana-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        /* 讓內容區塊有最小高度，避免刷新時畫面跳動 */
+        .tab-content {
+            min-height: 400px; 
+        }
+        /* 讓按鈕動起來 */
+        .refresh-btn {
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .refresh-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8">
+
+    <div class="max-w-4xl mx-auto bg-white shadow-xl rounded-xl p-4 sm:p-8">
+        <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-2">
+            🇯🇵 日語入門學習站 (50音 & N5)
+        </h1>
+
+        <!-- Tab Navigation -->
+        <div class="flex border-b border-gray-200 mb-6 sticky top-0 bg-white z-10">
+            <button class="tab-button px-4 py-3 text-sm sm:text-base text-gray-600 transition duration-150 ease-in-out active" data-tab="kana-practice">
+                50音練習
+            </button>
+            <button class="tab-button px-4 py-3 text-sm sm:text-base text-gray-600 transition duration-150 ease-in-out" data-tab="mnemonics">
+                相似字記憶法
+            </button>
+            <button class="tab-button px-4 py-3 text-sm sm:text-base text-gray-600 transition duration-150 ease-in-out" data-tab="n5-study">
+                N5 語法、漢字、詞彙
+            </button>
+        </div>
+
+        <!-- 1. 50音練習 Tab Content -->
+        <div id="kana-practice" class="tab-content">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">五十音羅馬拼音表</h2>
+            <p class="text-gray-600 mb-6">請選擇您想練習的字體，然後點擊「重新開始練習」。點擊卡片來翻轉查看羅馬拼音。</p>
+
+            <!-- Settings -->
+            <div class="flex flex-wrap gap-4 mb-6 p-4 bg-blue-50 rounded-lg">
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="hira-check" checked class="form-checkbox text-blue-600 rounded">
+                    <span class="text-gray-700">平假名 (Hiragana)</span>
+                </label>
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="kata-check" checked class="form-checkbox text-blue-600 rounded">
+                    <span class="text-gray-700">片假名 (Katakana)</span>
+                </label>
+                <label class="flex items-center space-x-2">
+                    <input type="checkbox" id="dakuten-check" class="form-checkbox text-blue-600 rounded">
+                    <span class="text-gray-700">濁音/半濁音 (Dakuten/Handakuten)</span>
+                </label>
+                <button onclick="startKanaPractice()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-lg transition duration-200 shadow-md">
+                    重新開始練習
+                </button>
+            </div>
+
+            <!-- Kana Grid (固定 5 欄) -->
+            <div id="kana-grid" class="grid grid-cols-5 gap-2 sm:gap-4">
+                <!-- Kana cards will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- 2. 相似字記憶法 Tab Content -->
+        <div id="mnemonics" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-4">
+                 <h2 class="text-2xl font-semibold text-gray-800">相似字體辨識與記憶技巧</h2>
+                 <button onclick="renderMnemonics()" class="refresh-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-lg shadow-md text-sm">
+                    換一批 🔄
+                 </button>
+            </div>
+           
+            <p class="text-gray-600 mb-6">點擊「換一批」會隨機抽取不同組的相似字進行對比記憶。</p>
+
+            <div id="mnemonics-content" class="space-y-6">
+                <!-- Mnemonic content will be inserted here by JavaScript -->
+            </div>
+        </div>
+
+        <!-- 3. N5 語法、漢字、詞彙 Tab Content -->
+        <div id="n5-study" class="tab-content hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-semibold text-gray-800">JLPT N5 核心學習資源</h2>
+                <button onclick="renderN5Study()" class="refresh-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-1 px-3 rounded-lg shadow-md text-sm">
+                    換一批 🔄
+                </button>
+            </div>
+            <p class="text-gray-600 mb-6">N5 學習資源會分批隨機呈現，建議每天點擊「換一批」來複習新內容。</p>
+
+            <div id="n5-grammar-content">
+                <!-- Grammar content will be inserted here by JavaScript -->
+            </div>
+
+            <div id="n5-kanji-content">
+                <!-- Kanji content will be inserted here by JavaScript -->
+            </div>
+
+            <div id="n5-vocab-content">
+                <!-- Vocab content will be inserted here by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 1. 數據定義 (Data Definition) ---
+        
+        // 50音數據 (Kana Data - Kept for 50音練習)
+        const basicKana = [
+            // A Column
+            { h: 'あ', k: 'ア', r: 'a' }, { h: 'い', k: 'イ', r: 'i' }, { h: 'う', k: 'ウ', r: 'u' }, { h: 'え', k: 'エ', r: 'e' }, { h: 'お', k: 'オ', r: 'o' },
+            // K Column
+            { h: 'か', k: 'カ', r: 'ka' }, { h: 'き', k: 'キ', r: 'ki' }, { h: 'く', k: 'ク', r: 'ku' }, { h: 'け', k: 'ケ', r: 'ke' }, { h: 'こ', k: 'コ', r: 'ko' },
+            // S Column
+            { h: 'さ', k: 'サ', r: 'sa' }, { h: 'し', k: 'シ', r: 'shi' }, { h: 'す', k: 'ス', r: 'su' }, { h: 'せ', k: 'セ', r: 'se' }, { h: 'そ', k: 'ソ', r: 'so' },
+            // T Column
+            { h: 'た', k: 'タ', r: 'ta' }, { h: 'ち', k: 'チ', r: 'chi' }, { h: 'つ', k: 'ツ', r: 'tsu' }, { h: 'て', k: 'テ', r: 'te' }, { h: 'と', k: 'ト', r: 'to' },
+            // N Column
+            { h: 'な', k: 'ナ', r: 'na' }, { h: 'に', k: 'ニ', r: 'ni' }, { h: 'ぬ', k: 'ヌ', r: 'nu' }, { h: 'ね', k: 'ネ', r: 'ne' }, { h: 'の', k: 'ノ', r: 'no' },
+            // H Column
+            { h: 'は', k: 'ハ', r: 'ha' }, { h: 'ひ', k: 'ヒ', r: 'hi' }, { h: 'ふ', k: 'フ', r: 'fu' }, { h: 'へ', k: 'ヘ', r: 'he' }, { h: 'ほ', k: 'ホ', r: 'ho' },
+            // M Column
+            { h: 'ま', k: 'マ', r: 'ma' }, { h: 'み', k: 'ミ', r: 'mi' }, { h: 'む', k: 'ム', r: 'mu' }, { h: 'め', k: 'メ', r: 'me' }, { h: 'も', k: 'モ', r: 'mo' },
+            // Y Column
+            { h: 'や', k: 'ヤ', r: 'ya' }, { h: 'ゆ', k: 'ユ', r: 'yu' }, { h: 'よ', k: 'ヨ', r: 'yo' },
+            // R Column
+            { h: 'ら', k: 'ラ', r: 'ra' }, { h: 'り', k: 'リ', r: 'ri' }, { h: 'る', k: 'ル', r: 'ru' }, { h: 'れ', k: 'レ', r: 're' }, { h: 'ろ', k: 'ロ', r: 'ro' },
+            // W Column and N
+            { h: 'わ', k: 'ワ', r: 'wa' }, { h: 'を', k: 'ヲ', r: 'wo/o' }, { h: 'ん', k: 'ン', r: 'n' }
+        ];
+        const dakutenKana = [
+            // G, Z, D, B, P Columns (Omitted for brevity, assumed from previous code)
+            { h: 'が', k: 'ガ', r: 'ga' }, { h: 'ぎ', k: 'ギ', r: 'gi' }, { h: 'ぐ', k: 'グ', r: 'gu' }, { h: 'げ', k: 'ゲ', r: 'ge' }, { h: 'ご', k: 'ゴ', r: 'go' },
+            { h: 'ざ', k: 'ザ', r: 'za' }, { h: 'じ', k: 'ジ', r: 'ji' }, { h: 'ず', k: 'ズ', r: 'zu' }, { h: 'ぜ', k: 'ゼ', r: 'ze' }, { h: 'ぞ', k: 'ゾ', r: 'zo' },
+            { h: 'だ', k: 'ダ', r: 'da' }, { h: 'ぢ', k: 'ヂ', r: 'ji' }, { h: 'づ', k: 'ヅ', r: 'zu' }, { h: 'で', k: 'デ', r: 'de' }, { h: 'ど', k: 'ド', r: 'do' },
+            { h: 'ば', k: 'バ', r: 'ba' }, { h: 'び', k: 'ビ', r: 'bi' }, { h: 'ぶ', k: 'ブ', r: 'bu' }, { h: 'べ', k: 'ベ', r: 'be' }, { h: 'ぼ', k: 'ボ', r: 'bo' },
+            { h: 'ぱ', k: 'パ', r: 'pa' }, { h: 'ぴ', k: 'ピ', r: 'pi' }, { h: 'ぷ', k: 'プ', r: 'pu' }, { h: 'ぺ', k: 'ペ', r: 'pe' }, { h: 'ぽ', k: 'ポ', r: 'po' }
+        ];
+
+        // 相似字記憶法數據 (Mnemonics Data)
+        const mnemonicsData = [
+            // Group 1: Sh/Ts/N/So (片假名)
+            {
+                title: "片假名：シ (shi) vs ツ (tsu) vs ソ (so) vs ン (n)",
+                color: "yellow",
+                items: [
+                    { char: 'シ (shi)', desc: '兩點從上往斜下，主體水平。想像成一個人笑 (Shi) 的嘴角是平的。' },
+                    { char: 'ツ (tsu)', desc: '兩點從上往斜下，主體垂直。想像成一滴水珠 (Tsuyu) 垂直滴落。' },
+                    { char: 'ソ (so)', desc: '兩點從上往斜下，主體斜下。想像成一根縫衣服的針 (So)，斜斜地向下縫。' },
+                    { char: 'ン (n)', desc: '兩點從上往斜下，主體垂直。發音像「嗯 (N)」一聲，結束了 (end)。' }
+                ],
+                tip: '訣竅：シ / ツ 的兩點是斜的，而 ソ / ン 的兩點是直的。ツ是垂直的，シ是水平的。'
+            },
+            // Group 2: Ru/Ro/Nu/Me (平假名)
+            {
+                title: "平假名：る (ru) vs ろ (ro) vs ぬ (nu) vs め (me)",
+                color: "green",
+                items: [
+                    { char: 'る (ru)', desc: '最後有一個圈 (Loop)。想像一條路 (Ru) 繞了一圈。' },
+                    { char: 'ろ (ro)', desc: '沒有圈 (No Loop)，只有折線。想像成沒有路 (Ro) 走了，所以停下來。' },
+                    { char: 'ぬ (nu)', desc: '中間有一個圈 (Loop)，像一條麵 (Nu-doru) 繞了一圈。' },
+                    { char: 'め (me)', desc: '中間是一個叉叉 (X)。想像它就是一個眼睛 (Me) 被打了叉叉。' }
+                ],
+                tip: ''
+            },
+            // Group 3: Wa/Ne (平假名)
+            {
+                title: "平假名：わ (wa) vs ね (ne)",
+                color: "indigo",
+                items: [
+                    { char: 'わ (wa)', desc: '右下角沒有封閉。像一個人張開嘴說「Wa!」。' },
+                    { char: 'ね (ne)', desc: '右下角有一個小圈。像一條魚網 (Ne-t) 把魚網住。' }
+                ],
+                tip: ''
+            },
+            // Group 4: Ku/Ri/I (片假名)
+            {
+                title: "片假名：ク (ku) vs リ (ri) vs イ (i)",
+                color: "pink",
+                items: [
+                    { char: 'ク (ku)', desc: '只有兩筆，像個「<」符號。' },
+                    { char: 'リ (ri)', desc: '兩筆垂直平行。想像成兩個俐落的筆畫。' },
+                    { char: 'イ (i)', desc: '兩筆，右邊較長，且不平行。' }
+                ],
+                tip: '訣竅：リ (ri) 像個「工」，イ (i) 像中文的「二」少了左邊一豎。'
+            },
+            // Group 5: O/E (平假名)
+            {
+                title: "平假名：お (o) vs え (e)",
+                color: "red",
+                items: [
+                    { char: 'お (o)', desc: '右上方有一個小點。想像成「喔」一聲時有個小小的口水點。' },
+                    { char: 'え (e)', desc: '沒有小點，右邊筆畫是交叉的。' }
+                ],
+                tip: '訣竅：有小點的是「お」。'
+            }
+        ];
+
+        // N5 語法數據 (N5 Grammar Data)
+        const n5GrammarData = [
+            // 更新：在例句中加入羅馬拼音
+            { id: 1, title: '助詞「は (wa)」', usage: '標記句子主題或主語，後面通常接描述或狀態。', example: 'わたしはがくせいです。(Watashi wa gakusei desu.) (我是一名學生。)' },
+            { id: 2, title: '助詞「を (o)」', usage: '標記動詞的直接受詞 (動作的對象)。', example: 'りんごをたべます。(Ringo o tabemasu.) (吃蘋果。)' },
+            { id: 3, title: '助詞「に / へ (e)」', usage: '「に」用於時間點、存在地；「へ」用於移動方向或目的地。', example: 'あした、とうきょうへいきます。(Ashita, Toukyou e ikimasu.) (明天去東京。)' },
+            { id: 4, title: '動詞禮貌體 (ます形)', usage: '動詞的正式形式，用於禮貌表達或未來、習慣性動作。', example: 'まいにち、べんきょうします。(Mainichi, benkyou shimasu.) (每天學習。)' },
+            { id: 5, title: '助詞「が (ga)」', usage: '標記句子的主語，或強調主語；用於描述自然現象。', example: 'わたしはにほんごがわかります。(Watashi wa nihongo ga wakarimasu。) (我懂日語。)' },
+            { id: 6, title: '助詞「と (to)」', usage: '用於連接名詞，表示「和」；或表示共同進行動作的對象。', example: 'パンとコーヒーをたべます。(Pan to kouhii o tabemasu。) (吃麵包和咖啡。)' },
+            { id: 7, title: '助詞「の (no)」', usage: '連接兩個名詞，表示所有、修飾、屬性等。', example: 'わたしのかばんです。(Watashi no kaban desu。) (這是我的包包。)' },
+            { id: 8, title: '地點助詞「で (de)」', usage: '標記動作發生的場所、地點；或表示工具、手段。', example: 'えきでともだちにあいました。(Eki de tomodachi ni aimashita。) (在車站遇到朋友。)' },
+            { id: 9, title: '時間的表達 (數字 + 時 / 分)', usage: '表示具體的時間點。', example: 'いま、ごごさんじです。(Ima, gogo sanji desu。) (現在是下午三點。)' },
+            { id: 10, title: '否定句 (〜ではありません / 〜ないです)', usage: '表示否認或否定狀態。', example: 'これはねこではありません。(Kore wa neko dewa arimasen。) (這不是貓。)' },
+        ];
+        
+        // N5 漢字數據 (N5 Kanji Data) - 包含 25 個常用漢字
+        const n5KanjiData = [
+            { k: '一', read: 'いち (ichi)', meaning: '一' }, { k: '二', read: 'ニ (ni)', meaning: '二' }, { k: '三', read: 'サン (san)', meaning: '三' }, 
+            { k: '四', read: 'よん (yon)', meaning: '四' }, { k: '五', read: 'ゴ (go)', meaning: '五' }, { k: '六', read: 'ロク (roku)', meaning: '六' }, 
+            { k: '七', read: 'なな (nana)', meaning: '七' }, { k: '八', read: 'ハチ (hachi)', meaning: '八' }, { k: '九', read: 'キュウ (kyuu)', meaning: '九' }, 
+            { k: '十', read: 'ジュウ (juu)', meaning: '十' }, { k: '百', read: 'ヒャク (hyaku)', meaning: '百' }, { k: '千', read: 'せん (sen)', meaning: '千' },
+            { k: '円', read: 'えん (en)', meaning: '圓/日元' }, { k: '人', read: 'ひと (hito)', meaning: '人' }, { k: '日', read: 'ひ (hi)', meaning: '日/太陽' },
+            { k: '月', read: 'つき (tsuki)', meaning: '月亮/月份' }, { k: '火', read: 'ひ (hi)', meaning: '火' }, 
+            // 修正錯誤的格式，確保只有正確的漢字條目
+            { k: '水', read: 'みず (mizu)', meaning: '水' },
+            { k: '木', read: 'き (ki)', meaning: '樹木' }, { k: '金', read: 'かね (kane)', meaning: '金錢/星期五' }, { k: '土', read: 'つち (tsuchi)', meaning: '土地/星期六' },
+            { k: '上', read: 'うえ (ue)', meaning: '上面' }, { k: '下', read: 'した (shita)', meaning: '下面' }, { k: '中', read: 'なか (naka)', meaning: '裡面/中間' },
+            { k: '外', read: 'そと (soto)', meaning: '外面' }
+        ];
+
+        // N5 詞彙數據 (N5 Vocabulary Data) - 包含 20 個基礎詞彙
+        const n5VocabData = [
+            { word: '私', kana: 'わたし (watashi)', meaning: '我', pos: '名詞' },
+            { word: 'あなた', kana: 'あなた (anata)', meaning: '你', pos: '名詞' },
+            { word: '先生', kana: 'せんせい (sensei)', meaning: '老師', pos: '名詞' },
+            { word: '学生', kana: 'がくせい (gakusei)', meaning: '學生', pos: '名詞' },
+            { word: '食べる', kana: 'たべる (taberu)', meaning: '吃', pos: '動詞' },
+            { word: '飲む', kana: 'のむ (nomu)', meaning: '喝', pos: '動詞' },
+            { word: '行く', kana: 'いく (iku)', meaning: '去', pos: '動詞' },
+            { word: '来る', kana: 'くる (kuru)', meaning: '來', pos: '動詞' },
+            { word: '大きい', kana: 'おおきい (ookii)', meaning: '大的', pos: 'い形容詞' },
+            { word: '小さい', kana: 'ちいさい (chiisai)', meaning: '小的', pos: 'い形容詞' },
+            { word: '新しい', kana: 'あたらしい (atarashii)', meaning: '新的', pos: 'い形容詞' },
+            { word: '古い', kana: 'ふるい (furui)', meaning: '舊的', pos: 'い形容詞' },
+            { word: '静か', kana: 'しずか (shizuka)', meaning: '安靜的', pos: 'な形容詞' },
+            { word: 'きれい', kana: 'きれい (kirei)', meaning: '漂亮的/乾淨的', pos: 'な形容詞' },
+            { word: '今日', kana: 'きょう (kyou)', meaning: '今天', pos: '名詞' },
+            { word: '明日', kana: 'あした (ashita)', meaning: '明天', pos: '名詞' },
+            { word: '昨日', kana: 'きのう (kinou)', meaning: '昨天', pos: '名詞' },
+            { word: '本', kana: 'ほん (hon)', meaning: '書', pos: '名詞' },
+            { word: '電話', kana: 'でんわ (denwa)', meaning: '電話', pos: '名詞' },
+            { word: '時間', kana: 'じかん (jikan)', meaning: '時間', pos: '名詞' }
+        ];
+
+        // --- 2. 隨機抽選工具 (Random Selection Utility) ---
+        /**
+         * 從陣列中隨機選取指定數量的不重複元素。
+         * @param {Array} arr - 原始陣列。
+         * @param {number} size - 欲選取的數量。
+         * @returns {Array} - 隨機選取的子集。
+         */
+        function getRandomSubset(arr, size) {
+            if (arr.length <= size) return arr; // 如果數量夠，則返回全部
+            const shuffled = arr.slice().sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, size);
+        }
+
+        // --- 3. 50音練習邏輯 (Kana Practice Logic) ---
+        // (保持不變，用於 50音練習頁面)
+
+        let kanaList = [];
+
+        function startKanaPractice() {
+            const hiraCheck = document.getElementById('hira-check').checked;
+            const kataCheck = document.getElementById('kata-check').checked;
+            const dakutenCheck = document.getElementById('dakuten-check').checked;
+            
+            kanaList = [];
+            
+            // 根據選取的選項組合列表，保持基本五十音的順序
+            basicKana.forEach(kana => {
+                if (hiraCheck) kanaList.push({ char: kana.h, type: '平假名', r: kana.r });
+                if (kataCheck) kanaList.push({ char: kana.k, type: '片假名', r: kana.r });
+            });
+
+            // 保持濁音/半濁音的順序
+            if (dakutenCheck) {
+                 dakutenKana.forEach(kana => {
+                    if (hiraCheck) kanaList.push({ char: kana.h, type: '濁音/半濁音(平)', r: kana.r });
+                    if (kataCheck) kanaList.push({ char: kana.k, type: '濁音/半濁音(片)', r: kana.r });
+                });
+            }
+
+            if (kanaList.length === 0) {
+                document.getElementById('kana-grid').innerHTML = '<p class="col-span-full text-red-500 text-center p-4 bg-red-50 rounded-lg">請至少選擇一種字體進行練習！</p>';
+                return;
+            }
+
+            renderKanaGrid();
+        }
+
+        function renderKanaGrid() {
+            const grid = document.getElementById('kana-grid');
+            grid.innerHTML = ''; // 清空現有內容
+
+            kanaList.forEach((kana) => {
+                const card = document.createElement('div');
+                card.className = 'kana-card relative h-20 sm:h-24 bg-blue-100 rounded-lg shadow-lg flex items-center justify-center p-1 text-center';
+                card.onclick = () => flipCard(card, kana);
+                
+                // 正面：假名
+                const front = document.createElement('div');
+                front.className = 'absolute w-full h-full flex flex-col items-center justify-center';
+                front.innerHTML = `<span class="text-4xl sm:text-5xl font-bold text-gray-800">${kana.char}</span>`;
+
+                // 背面：羅馬拼音
+                const back = document.createElement('div');
+                back.className = 'absolute w-full h-full flex flex-col items-center justify-center bg-blue-600 text-white rounded-lg opacity-0 pointer-events-none transition-opacity duration-300 p-2'; 
+                back.innerHTML = `
+                    <span class="text-lg sm:text-xl font-bold">${kana.r.toUpperCase()}</span> 
+                    <span class="text-xs mt-1 text-blue-200">${kana.type}</span>
+                `;
+
+                card.appendChild(front);
+                card.appendChild(back);
+                grid.appendChild(card);
+            });
+        }
+
+        function flipCard(card, kana) {
+            const [front, back] = card.children;
+            const isFlipped = back.style.opacity === '1';
+
+            if (isFlipped) {
+                // 翻回去
+                front.style.opacity = '1';
+                front.style.pointerEvents = 'auto';
+                back.style.opacity = '0';
+                back.style.pointerEvents = 'none';
+                card.classList.remove('bg-blue-600');
+                card.classList.add('bg-blue-100');
+            } else {
+                // 翻過來
+                front.style.opacity = '0';
+                front.style.pointerEvents = 'none';
+                back.style.opacity = '1';
+                back.style.pointerEvents = 'auto';
+                card.classList.remove('bg-blue-100');
+                card.classList.add('bg-blue-600');
+            }
+        }
+        
+        // --- 4. 相似字記憶法渲染 (Mnemonics Rendering) ---
+        
+        /**
+         * 渲染相似字記憶法內容
+         */
+        function renderMnemonics() {
+            const container = document.getElementById('mnemonics-content');
+            container.innerHTML = ''; // 清空現有內容
+            
+            // 隨機選取 2~3 組記憶法
+            const selectedMnemonics = getRandomSubset(mnemonicsData, Math.floor(Math.random() * 2) + 2); // 2 or 3 groups
+
+            selectedMnemonics.forEach(group => {
+                const groupDiv = document.createElement('div');
+                groupDiv.className = `p-6 bg-${group.color}-50 rounded-lg shadow-sm`;
+                
+                let html = `<h3 class="text-xl font-bold text-${group.color}-800 mb-3">${group.title}</h3>`;
+                html += `<div class="grid grid-cols-2 gap-4 text-lg">`;
+
+                group.items.forEach(item => {
+                    html += `
+                        <p class="border-l-4 border-${group.color}-500 pl-3">
+                            <span class="font-bold text-3xl block">${item.char}</span>：${item.desc}
+                        </p>
+                    `;
+                });
+                
+                html += `</div>`;
+                if (group.tip) {
+                    html += `<p class="mt-4 italic text-sm text-${group.color}-700">💡 ${group.tip}</p>`;
+                }
+
+                groupDiv.innerHTML = html;
+                container.appendChild(groupDiv);
+            });
+        }
+
+        // --- 5. N5 學習資源渲染 (N5 Study Rendering) ---
+
+        /**
+         * 渲染 N5 學習資源 (語法、漢字、詞彙)
+         */
+        function renderN5Study() {
+            renderN5Grammar();
+            renderN5Kanji();
+            renderN5Vocab();
+        }
+
+        /**
+         * 渲染 N5 語法 (隨機 4 點)
+         */
+        function renderN5Grammar() {
+            const container = document.getElementById('n5-grammar-content');
+            const selectedGrammar = getRandomSubset(n5GrammarData, 4); // 隨機 4 點語法
+            
+            // 注意：這裡的例句已經在數據中加入了羅馬拼音
+            let html = `
+                <div class="mb-8 p-6 bg-red-50 border-l-4 border-red-500 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold text-red-800 mb-3">📚 核心語法 (隨機 4 點)</h3>
+                    <div class="space-y-4 text-gray-700">
+            `;
+            
+            selectedGrammar.forEach((g, index) => {
+                html += `
+                    <div>
+                        <p class="font-semibold text-lg border-b border-red-200 pb-1 mb-1">${index + 1}. ${g.title}</p>
+                        <p>用法：${g.usage}</p>
+                        <!-- 例句包含日文、羅馬拼音、中文，以協助閱讀 -->
+                        <p class="text-sm italic pl-4">例句：<span class="text-red-600 font-bold">${g.example}</span></p>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        /**
+         * 渲染 N5 漢字 (隨機 12 個)
+         */
+        function renderN5Kanji() {
+            const container = document.getElementById('n5-kanji-content');
+            const selectedKanji = getRandomSubset(n5KanjiData, 12); // 隨機 12 個漢字
+            
+            let html = `
+                <div class="mb-8 p-6 bg-purple-50 border-l-4 border-purple-500 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold text-purple-800 mb-3">📖 核心漢字 (隨機 12 個)</h3>
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-3 text-center">
+            `;
+
+            selectedKanji.forEach(k => {
+                html += `
+                    <div class="p-2 bg-white rounded-lg border border-purple-200">
+                        <p class="text-3xl sm:text-4xl font-bold text-purple-700">${k.k}</p>
+                        <p class="text-xs text-gray-500">讀音：${k.read}</p>
+                        <p class="text-xs text-gray-800">意義：${k.meaning}</p>
+                    </div>
+                `;
+            });
+
+            html += `</div></div>`;
+            container.innerHTML = html;
+        }
+
+        /**
+         * 渲染 N5 詞彙 (隨機 8 個)
+         */
+        function renderN5Vocab() {
+            const container = document.getElementById('n5-vocab-content');
+            const selectedVocab = getRandomSubset(n5VocabData, 8); // 隨機 8 個詞彙
+
+            let html = `
+                <div class="p-6 bg-green-50 border-l-4 border-green-500 rounded-lg shadow-md">
+                    <h3 class="text-xl font-bold text-green-800 mb-3">🗣️ 基礎詞彙 (隨機 8 個)</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full table-auto">
+                            <thead>
+                                <tr class="bg-green-200 text-left text-sm font-semibold text-green-800">
+                                    <th class="p-3">詞彙</th>
+                                    <th class="p-3">假名/發音</th>
+                                    <th class="p-3">中文意思</th>
+                                    <th class="p-3">詞性</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-green-200 text-gray-800">
+            `;
+            
+            selectedVocab.forEach(v => {
+                html += `
+                    <tr class="hover:bg-green-100 transition duration-100">
+                        <td class="p-3 font-medium">${v.word}</td>
+                        <td class="p-3">${v.kana}</td>
+                        <td class="p-3">${v.meaning}</td>
+                        <td class="p-3 text-sm text-gray-500">${v.pos}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+        }
+
+
+        // --- 6. 初始設置與事件監聽 (Initial Setup & Events) ---
+
+        /**
+         * 處理 Tab 切換
+         * @param {string} tabName 
+         */
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.add('hidden');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(tabName).classList.remove('hidden');
+            const targetButton = document.querySelector(`.tab-button[data-tab="${tabName}"]`);
+            if (targetButton) {
+                targetButton.classList.add('active');
+            }
+
+            // 特殊處理：首次進入相似字和 N5 學習區時，進行渲染
+            if (tabName === 'mnemonics' && document.getElementById('mnemonics-content').innerHTML === '') {
+                renderMnemonics();
+            }
+            if (tabName === 'n5-study' && document.getElementById('n5-grammar-content').innerHTML === '') {
+                renderN5Study();
+            }
+        }
+
+        window.onload = function() {
+            // 初始化 50音練習
+            startKanaPractice(); 
+            
+            // 預設切換到 50音練習
+            switchTab('kana-practice');
+            
+            // 設定 Tab 按鈕事件
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.addEventListener('click', () => {
+                    switchTab(button.dataset.tab);
+                });
+            });
+        }
+    </script>
+</body>
+</html>
